@@ -203,7 +203,10 @@ data class UserPreferences(
     val customBottomNavModules: List<StudioModuleId> = emptyList(),
     val pinnedStudioModules: List<StudioModuleId> = StudioModuleId.defaultPinnedModules,
     val showNavLabels: Boolean = true,
-    val amoledPureBlack: Boolean = false
+    val amoledPureBlack: Boolean = false,
+    // Matrix BladeRunner Apex first-run welcome & customizable dashboard
+    val hasSeenApexWelcome: Boolean = true,
+    val hiddenDashboardSectionsRaw: String = ""
 )
 
 class AppPreferencesRepository(private val context: Context) {
@@ -244,7 +247,11 @@ class AppPreferencesRepository(private val context: Context) {
             glassBlurIntensity = glassBlur,
             cornerStyle = CornerStyle.fromKey(cornerKey),
             animationStyle = AnimationStyle.fromKey(animKey),
-            appMode = StartupPreferencesCodec.appModeFromFlag(isAdvanced)
+            appMode = StartupPreferencesCodec.appModeFromFlag(isAdvanced),
+            hasSeenApexWelcome = startupPrefs.getBoolean(
+                com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec.KEY_HAS_SEEN_APEX_WELCOME,
+                false
+            )
         )
     }
 
@@ -319,6 +326,12 @@ class AppPreferencesRepository(private val context: Context) {
         val PINNED_STUDIO_MODULES_RAW = stringPreferencesKey("pinned_studio_modules_raw")
         val SHOW_NAV_LABELS = booleanPreferencesKey("show_nav_labels")
         val AMOLED_PURE_BLACK = booleanPreferencesKey("amoled_pure_black")
+        val HAS_SEEN_APEX_WELCOME = booleanPreferencesKey(
+            com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec.KEY_HAS_SEEN_APEX_WELCOME
+        )
+        val HIDDEN_DASHBOARD_SECTIONS_RAW = stringPreferencesKey(
+            com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec.KEY_HIDDEN_DASHBOARD_SECTIONS
+        )
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.bladerunnerPrefsDataStore.data.map { prefs ->
@@ -418,7 +431,13 @@ class AppPreferencesRepository(private val context: Context) {
                 StudioModuleId.defaultPinnedModules
             ),
             showNavLabels = prefs[Keys.SHOW_NAV_LABELS] ?: true,
-            amoledPureBlack = prefs[Keys.AMOLED_PURE_BLACK] ?: false
+            amoledPureBlack = prefs[Keys.AMOLED_PURE_BLACK] ?: false,
+            hasSeenApexWelcome = prefs[Keys.HAS_SEEN_APEX_WELCOME]
+                ?: startupPrefs.getBoolean(
+                    com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec.KEY_HAS_SEEN_APEX_WELCOME,
+                    false
+                ),
+            hiddenDashboardSectionsRaw = prefs[Keys.HIDDEN_DASHBOARD_SECTIONS_RAW].orEmpty()
         )
     }
 
@@ -754,6 +773,21 @@ class AppPreferencesRepository(private val context: Context) {
             prefs[Keys.CUSTOM_BOTTOM_NAV_RAW] = ""
             prefs[Keys.PINNED_STUDIO_MODULES_RAW] = AdaptiveNavAndFeatureCodec.encodeModuleList(StudioModuleId.defaultPinnedModules)
             prefs[Keys.SHOW_NAV_LABELS] = true
+        }
+    }
+
+    suspend fun setHasSeenApexWelcome(seen: Boolean) {
+        startupPrefs.edit()
+            .putBoolean(com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec.KEY_HAS_SEEN_APEX_WELCOME, seen)
+            .apply()
+        context.bladerunnerPrefsDataStore.edit { prefs ->
+            prefs[Keys.HAS_SEEN_APEX_WELCOME] = seen
+        }
+    }
+
+    suspend fun setHiddenDashboardSectionsRaw(raw: String) {
+        context.bladerunnerPrefsDataStore.edit { prefs ->
+            prefs[Keys.HIDDEN_DASHBOARD_SECTIONS_RAW] = raw
         }
     }
 }

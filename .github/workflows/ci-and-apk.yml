@@ -1,4 +1,4 @@
-name: BladeRunner OTG CI & APK
+name: Matrix BladeRunner Apex CI & APK
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
 
 # Only cancel outdated Pull Request runs; never cancel active main pushes, tags, or manual runs.
 concurrency:
-  group: bladerunner-ci-apk-${{ github.ref }}-${{ github.event_name }}
+  group: matrix-bladerunner-apex-ci-apk-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -103,7 +103,7 @@ jobs:
               -alias upload \
               -keypass "$EPHEMERAL_PASS" \
               -keyalg RSA -keysize 2048 -validity 365 \
-              -dname "CN=BladeRunner CI,O=BladeRunner OTG,C=US"
+              -dname "CN=Matrix BladeRunner Apex CI,O=Matrix BladeRunner 54,C=US"
             KEYSTORE_PATH="$KEYSTORE_FILE" \
             STORE_PASSWORD="$EPHEMERAL_PASS" \
             KEY_PASSWORD="$EPHEMERAL_PASS" \
@@ -121,27 +121,28 @@ jobs:
           rm -rf release-dist release-debug-dist release-apk-dist release-aab-dist
           mkdir -p release-dist release-debug-dist release-apk-dist release-aab-dist
 
-          cp app/build/outputs/apk/debug/app-debug.apk release-debug-dist/BladeRunner-OTG-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk release-dist/BladeRunner-OTG-debug.apk
+          APP_APK_BASE="Matrix-BladeRunner-Apex-File-Manager-OTG-Super-Software-v1.0.0-alpha.1"
+          cp app/build/outputs/apk/debug/app-debug.apk "release-debug-dist/${APP_APK_BASE}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "release-dist/${APP_APK_BASE}.apk"
 
           if [ -f app/build/outputs/apk/release/app-release.apk ]; then
             if [ "${{ steps.release_build.outputs.signing_mode }}" = "official" ]; then
-              cp app/build/outputs/apk/release/app-release.apk release-apk-dist/BladeRunner-OTG-release.apk
-              cp app/build/outputs/apk/release/app-release.apk release-dist/BladeRunner-OTG-release.apk
+              cp app/build/outputs/apk/release/app-release.apk "release-apk-dist/${APP_APK_BASE}-release.apk"
+              cp app/build/outputs/apk/release/app-release.apk "release-dist/${APP_APK_BASE}-release.apk"
             else
-              cp app/build/outputs/apk/release/app-release.apk release-apk-dist/BladeRunner-OTG-release-ci-signed.apk
-              cp app/build/outputs/apk/release/app-release.apk release-dist/BladeRunner-OTG-release-ci-signed.apk
+              cp app/build/outputs/apk/release/app-release.apk "release-apk-dist/${APP_APK_BASE}-release-ci-signed.apk"
+              cp app/build/outputs/apk/release/app-release.apk "release-dist/${APP_APK_BASE}-release-ci-signed.apk"
             fi
           fi
 
           if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
-            cp app/build/outputs/bundle/release/app-release.aab release-aab-dist/BladeRunner-OTG-release.aab
-            cp app/build/outputs/bundle/release/app-release.aab release-dist/BladeRunner-OTG-release.aab
+            cp app/build/outputs/bundle/release/app-release.aab "release-aab-dist/${APP_APK_BASE}-release.aab"
+            cp app/build/outputs/bundle/release/app-release.aab "release-dist/${APP_APK_BASE}-release.aab"
           fi
 
           (cd release-debug-dist && sha256sum * > SHA256SUMS.txt)
           (cd release-apk-dist && sha256sum * > SHA256SUMS.txt)
-          if [ -f release-aab-dist/BladeRunner-OTG-release.aab ]; then
+          if [ -f "release-aab-dist/${APP_APK_BASE}-release.aab" ]; then
             (cd release-aab-dist && sha256sum * > SHA256SUMS.txt)
           fi
           (cd release-dist && sha256sum * > SHA256SUMS.txt)
@@ -202,5 +203,5 @@ jobs:
             gh release upload "$TAG" release-dist/* --clobber
           else
             echo "No Release found for $TAG — creating Release with APK assets..."
-            gh release create "$TAG" release-dist/* --title "BladeRunner OTG $TAG" --generate-notes
+            gh release create "$TAG" release-dist/* --title "Matrix BladeRunner Apex $TAG" --generate-notes
           fi

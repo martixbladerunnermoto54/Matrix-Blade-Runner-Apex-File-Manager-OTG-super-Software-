@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "BladeRunner OTG"
+rootProject.name = "Matrix BladeRunner Apex"
 
 include(":app")

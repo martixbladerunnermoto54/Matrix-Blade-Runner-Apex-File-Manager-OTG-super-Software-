@@ -61,6 +61,8 @@ import com.example.ui.theme.CategoryArchiveTint
 import com.example.ui.theme.CategoryAudioTint
 import com.example.ui.theme.LocalCyberGlass
 import com.example.ui.theme.TelemetryMonoSmall
+import com.matrixbladerunner.apex.core.common.ApexIdentity
+import com.matrixbladerunner.apex.core.designsystem.ApexBrandLogo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -165,23 +167,10 @@ fun AppTopAppBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = CyberIcons.Usb,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(17.dp)
-                            )
-                        }
+                        ApexBrandLogo(size = 32.dp)
                         Column {
                             Text(
-                                text = "BLADERUNNER // OTG",
+                                text = ApexIdentity.BRAND_WORDMARK,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -189,7 +178,11 @@ fun AppTopAppBar(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = if (isAdvancedMode) "ADVANCED • FULL SUITE • OTG" else "FILES • MEDIA • OFFICE • OTG",
+                                text = if (isAdvancedMode) {
+                                    "ADVANCED • v${ApexIdentity.VERSION_NAME} • OTG"
+                                } else {
+                                    "APEX SUITE • v${ApexIdentity.VERSION_NAME}"
+                                },
                                 style = TelemetryMonoSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1

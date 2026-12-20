@@ -47,7 +47,7 @@ import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
-import com.example.BuildConfig
+import com.matrixbladerunner.apex.BuildConfig
 import com.example.data.analysis.PdfAndApkInspector
 import com.example.data.AppMode
 import com.example.data.CsvDelimiterMode
@@ -142,7 +142,8 @@ data class SuperSettingsCallbacks(
     val onSetCustomBottomTabs: (List<com.example.data.StudioModuleId>) -> Unit = {},
     val onToggleShowNavLabels: (Boolean) -> Unit = {},
     val onToggleAmoledPureBlack: (Boolean) -> Unit = {},
-    val onResetNavigation: () -> Unit = {}
+    val onResetNavigation: () -> Unit = {},
+    val onReplayApexWelcome: () -> Unit = {}
 )
 
 /**
@@ -672,8 +673,15 @@ fun SuperSettingsScreen(
             }
         }
 
-        // 6. APP VERSION & DIRECT GITHUB RELEASES UPDATE HUB
-        if (matches("update", "github", "version", "release", "apk", "install", "build", "about", "upgrade", "sha", "signature", "abi")) {
+        // 6. ABOUT, RELEASE IDENTITY & GITHUB RELEASES HUB
+        if (matches("update", "github", "version", "release", "apk", "install", "build", "about", "upgrade", "sha", "signature", "abi", "apex", "matrix", "license", "roadmap", "welcome")) {
+            item(key = "section_apex_about_identity") {
+                com.matrixbladerunner.apex.feature.settings.ApexAboutReleaseCard(
+                    installedVersionName = BuildConfig.VERSION_NAME,
+                    installedVersionCode = BuildConfig.VERSION_CODE,
+                    onReplayWelcome = callbacks.onReplayApexWelcome
+                )
+            }
             item(key = "section_version_github_updates") {
                 val context = LocalContext.current
                 var repoDraft by remember(preferences.githubUpdateRepoUrl) {
@@ -731,7 +739,7 @@ fun SuperSettingsScreen(
                         value = repoDraft,
                         onValueChange = { repoDraft = it },
                         label = { Text("GitHub Repository (owner/repo or URL)") },
-                        placeholder = { Text("e.g. your-username/bladerunner-otg") },
+                        placeholder = { Text("e.g. matrixbladerunner54/matrix-bladerunner-apex") },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -767,7 +775,7 @@ fun SuperSettingsScreen(
                     }
 
                     Text(
-                        text = "Tip: App stays 100% offline (zero internet permission) by opening GitHub Releases directly in your browser. If Android Package Installer auto-cancels over an older v0.7.5 build signed with a different keystore, uninstall the old v0.7.5 once and install v${BuildConfig.VERSION_NAME} (versionCode ${BuildConfig.VERSION_CODE}).",
+                        text = "Tip: App stays 100% offline (zero internet permission) by opening GitHub Releases directly in your browser. Installed under independent package ${BuildConfig.APPLICATION_ID} so it coexists safely alongside BladeRunner OTG.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

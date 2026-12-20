@@ -81,7 +81,7 @@
         android:theme="@style/Theme.MyApplication">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.MainActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="true"
             android:launchMode="singleTop"
@@ -104,12 +104,12 @@
         </activity>
 
         <service
-            android:name=".data.transfer.TransferForegroundService"
+            android:name="com.example.data.transfer.TransferForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <service
-            android:name=".data.media.PlaybackMediaService"
+            android:name="com.example.data.media.PlaybackMediaService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
             tools:ignore="ExportedService">
@@ -129,7 +129,7 @@
         </provider>
 
         <provider
-            android:name=".data.storage.OtgStreamContentProvider"
+            android:name="com.example.data.storage.OtgStreamContentProvider"
             android:authorities="${applicationId}.otgstream"
             android:exported="false"
             android:grantUriPermissions="true" />

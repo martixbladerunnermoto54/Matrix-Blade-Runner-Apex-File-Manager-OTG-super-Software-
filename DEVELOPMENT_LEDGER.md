@@ -193,3 +193,18 @@ All unused template libraries (Firebase, Room, Retrofit, OkHttp, Moshi, Coil, Ca
 - **Data Exposure & Backup:** `android:allowBackup="false"`; `FileProvider` and `OtgStreamContentProvider` are strictly `android:exported="false"` with `android:grantUriPermissions="true"`; `TransferForegroundService` is `android:exported="false"` with `android:foregroundServiceType="dataSync"`.
 - **Permissions Minimization & Play Policy:** `android.hardware.usb.host`, `android.software.leanback`, and `android.hardware.touchscreen` declared `required="false"`; legacy `READ/WRITE_EXTERNAL_STORAGE` strictly capped to `maxSdkVersion="29"`; `MANAGE_EXTERNAL_STORAGE` is optional with zero-permission SAF (`OpenDocumentTree`) fallback; `POST_NOTIFICATIONS` requested gracefully on Android 13+; app title `"BladeRunner OTG"` is 15 characters (<= 30), clean, and free of buzzwords/emojis; zero Dynamic Code Loading or root `su` execution.
 - **Archive & Transfer Security:** `ArchiveExtractionGuard` blocks Zip-Slip (`..`), absolute paths, Windows drive prefixes, null bytes, symlink/hardlink entries, excessive depth/entry counts, and compression-ratio bombs. Encrypted ZIP passwords are held only in memory and zeroized in `finally`. Optional SHA-256 verification checks copied/moved payloads and cleans up partial destination files on error or USB disconnect without silently retrying destructive operations.
+
+---
+
+## Alpha 1 (A1) — Matrix BladeRunner Apex Transformation (`1.0.0-alpha.1`, `versionCode = 100`)
+
+- **Developer / Publisher:** Matrix BladeRunner 54
+- **Official App Name:** Matrix BladeRunner Apex File Manager OTG Super Software
+- **Short / Launcher Label:** `Matrix BladeRunner Apex` (23 chars, Play-policy compliant)
+- **Independent Application ID:** `com.matrixbladerunner.apex.supersoftware` (coexists independently alongside `com.aistudio.otgmaster.fxibsh`)
+- **Namespace:** `com.matrixbladerunner.apex`
+- **Release Identity:** `Alpha 1 (A1)` (`versionCode = 100`, `versionName = "1.0.0-alpha.1"`)
+- **Assets & UI:** Generated cyber-noir Apex icon (`ic_apex_launcher_logo.jpg`), `#080E1A` seamless adaptive background, Android 13+ monochrome vector (`ic_launcher_monochrome.xml`), mipmap PNGs (`mdpi`–`xxxhdpi` standard & round), redesigned TV banner, reusable `ApexBrandLogo` Compose Canvas mark, `ApexWelcomeScreen`, customizable `HomeDashboardScreen` command hero & section toggles, and `ApexAboutReleaseCard` with expandable `A1 → Stable 1.0.0` roadmap.
+- **Modular Layer Added:** `com.matrixbladerunner.apex.{core/common,core/designsystem,domain/models,data/preferences,feature/welcome,feature/settings}` wrapping identity, design mark, dashboard models, codecs, welcome screen, and About/roadmap while keeping all existing `com.example.*` suites intact.
+- **CI & Docs:** Updated `.github/workflows/ci-and-apk.yml` (staging `Matrix-BladeRunner-Apex-File-Manager-OTG-Super-Software-v1.0.0-alpha.1.apk` without altering Gradle output paths), `scripts/verify_invariants.py`, `metadata.json`, `settings.gradle.kts`, and created `README.md`, `CHANGELOG.md`, `LICENSE`, `ARCHITECTURE.md`, `RELEASE_ROADMAP.md`, and `BUILD_INSTRUCTIONS.md`.
+- **Verification:** `verify_invariants.py` 6/6 PASS (0 violations across 141 Kotlin files), `compile_applet` Debug APK succeeded (18,677,921 bytes / ~17.81 MiB, SHA-256 `9a8cc6134b9df455b058192d034087f00f48712af6f8ded434fdcaa65ee0e06c`), unit tests green (`ApexIdentityAndDashboardTest` + existing suites; Robolectric skipped offline via `-PskipRobolectric=true`).

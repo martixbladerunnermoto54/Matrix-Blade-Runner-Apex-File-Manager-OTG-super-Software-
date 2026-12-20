@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
-import com.example.BuildConfig
+import com.matrixbladerunner.apex.BuildConfig
 import com.example.data.FileFormatting
 import com.example.data.storage.DiscoveredExternalVolume
 import com.example.data.storage.InternalDeviceStorageSummary
@@ -50,7 +50,8 @@ object DeviceDiagnosticExporter {
 
         return buildString {
             appendLine("============================================================")
-            appendLine("BLADERUNNER // OTG — OFFLINE DEVICE & USB DIAGNOSTIC REPORT")
+            appendLine("MATRIX BLADERUNNER APEX FILE MANAGER OTG SUPER SOFTWARE")
+            appendLine("Developer:       Matrix BladeRunner 54 • Offline Diagnostic Report")
             appendLine("============================================================")
             appendLine("Generated:       $dateStr")
             appendLine("App Version:     ${payload.appVersionName} (versionCode ${payload.appVersionCode})")
@@ -149,7 +150,7 @@ object DeviceDiagnosticExporter {
 
             val reportText = formatReportText(payload)
             val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(payload.generatedTimestampMs))
-            val fileName = "BladeRunner_OTG_Diagnostics_$stamp.txt"
+            val fileName = "Matrix_BladeRunner_Apex_Diagnostics_$stamp.txt"
 
             // Try public Downloads if directly writable; otherwise save to app-scoped external Documents (zero extra perms)
             val publicDownloads = runCatching {

@@ -358,7 +358,7 @@ object OtgStorageHealthChecker {
             .format(Date(report.generatedAtMs))
         return buildString {
             appendLine("============================================================")
-            appendLine("BLADERUNNER // OTG — STORAGE & USB HEALTH CHECK REPORT")
+            appendLine("MATRIX BLADERUNNER APEX — STORAGE & USB HEALTH CHECK REPORT")
             appendLine("============================================================")
             appendLine("Generated:       $dateStr")
             appendLine("Overall Verdict: ${report.overallStatus.badgeLabel} (${report.totalDurationMs} ms)")

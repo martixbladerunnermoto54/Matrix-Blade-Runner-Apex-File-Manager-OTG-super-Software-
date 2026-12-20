@@ -2375,6 +2375,23 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         emitMessage("Navigation layout reset to default")
     }
 
+    fun setHasSeenApexWelcome(seen: Boolean) {
+        viewModelScope.launch { prefsRepo.setHasSeenApexWelcome(seen) }
+    }
+
+    fun toggleApexDashboardSection(sectionId: com.matrixbladerunner.apex.domain.models.ApexDashboardSectionId) {
+        val current = com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec
+            .decodeConfig(preferences.value.hiddenDashboardSectionsRaw)
+        val updatedRaw = com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec
+            .encodeConfig(current.toggle(sectionId))
+        viewModelScope.launch { prefsRepo.setHiddenDashboardSectionsRaw(updatedRaw) }
+    }
+
+    fun resetApexDashboardSections() {
+        viewModelScope.launch { prefsRepo.setHiddenDashboardSectionsRaw("") }
+        emitMessage("Dashboard sections restored to default")
+    }
+
     fun showNotice(message: String) {
         emitMessage(message)
     }

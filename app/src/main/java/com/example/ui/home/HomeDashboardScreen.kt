@@ -82,7 +82,20 @@ import com.example.ui.theme.CategoryVideoTint
 import com.example.ui.theme.GlassCard
 import com.example.ui.theme.LocalCyberGlass
 import com.example.ui.theme.TelemetryMonoSmall
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.matrixbladerunner.apex.core.common.ApexIdentity
+import com.matrixbladerunner.apex.core.designsystem.ApexBrandLogo
+import com.matrixbladerunner.apex.domain.models.ApexDashboardConfig
+import com.matrixbladerunner.apex.domain.models.ApexDashboardSectionId
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeDashboardScreen(
     appMode: AppMode,
@@ -126,10 +139,15 @@ fun HomeDashboardScreen(
     onOpenStorageAnalysis: () -> Unit,
     onOpenDuplicateFinder: () -> Unit,
     onOpenOtgHealthCheck: () -> Unit = {},
+    dashboardConfig: ApexDashboardConfig = ApexDashboardConfig(),
+    onToggleDashboardSection: (ApexDashboardSectionId) -> Unit = {},
+    onResetDashboardSections: () -> Unit = {},
+    onOpenStudioHub: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val glass = LocalCyberGlass.current
     val isAdvancedMode = appMode == AppMode.ADVANCED
+    var showCustomizeDashboard by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier
@@ -138,6 +156,111 @@ fun HomeDashboardScreen(
         contentPadding = PaddingValues(top = 6.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // 0. Matrix BladeRunner Apex Command Header & Customizable Layout Bar
+        item(key = "apex_command_hero") {
+            GlassCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("apex_dashboard_hero"),
+                shape = RoundedCornerShape(20.dp),
+                elevated = true
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        ApexBrandLogo(size = 46.dp)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = ApexIdentity.SHORT_APP_NAME,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${ApexIdentity.RELEASE_IDENTITY} • v${ApexIdentity.VERSION_NAME} • Offline",
+                                style = TelemetryMonoSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        TextButton(
+                            onClick = { showCustomizeDashboard = !showCustomizeDashboard },
+                            modifier = Modifier.testTag("apex_customize_dashboard_btn")
+                        ) {
+                            Text(if (showCustomizeDashboard) "Done" else "Customize")
+                        }
+                    }
+
+                    Text(
+                        text = ApexIdentity.TAGLINE,
+                        style = TelemetryMonoSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = onOpenStudioHub,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("apex_hero_studio_hub_btn")
+                        ) {
+                            Text("12-Suite Hub", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("apex_hero_settings_about_btn")
+                        ) {
+                            Text("Control & About", maxLines = 1)
+                        }
+                    }
+
+                    if (showCustomizeDashboard) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        Text(
+                            text = "Visible Dashboard Sections (${dashboardConfig.visibleCount}/${ApexDashboardSectionId.entries.size})",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            ApexDashboardSectionId.entries.forEach { section ->
+                                FilterChip(
+                                    selected = dashboardConfig.isVisible(section),
+                                    enabled = !section.isCoreRequired,
+                                    onClick = { onToggleDashboardSection(section) },
+                                    label = { Text(section.label, maxLines = 1) },
+                                    modifier = Modifier.testTag("apex_dash_toggle_${section.storageKey}")
+                                )
+                            }
+                        }
+                        if (dashboardConfig.hiddenSectionIds.isNotEmpty()) {
+                            TextButton(
+                                onClick = onResetDashboardSections,
+                                modifier = Modifier.testTag("apex_reset_dashboard_btn")
+                            ) {
+                                Text("Show All Sections")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // 1. Google Files-style Search Pill
         item(key = "home_search_bar") {
             GlassCard(
@@ -175,10 +298,13 @@ fun HomeDashboardScreen(
             }
         }
 
-        // 2. Super-App Suite Launchers (Always visible in both Simple & Advanced modes)
+        // 2. Super-App Suite Launchers
+        if (dashboardConfig.isVisible(ApexDashboardSectionId.SUITE_SHORTCUTS) ||
+            dashboardConfig.isVisible(ApexDashboardSectionId.QUICK_ACTIONS)
+        ) {
         item(key = "section_super_suite") {
             SectionHeader(
-                title = "SUPER-APP SUITE",
+                title = "APEX SUPER-APP SUITE",
                 trailing = "Offline • Media • Office • Archives • APK"
             )
         }
@@ -269,9 +395,10 @@ fun HomeDashboardScreen(
                 }
             }
         }
+        }
 
         // 3. Google Files "Recent" Horizontal Preview Strip
-        if (browseSnapshot.recentFiles.isNotEmpty()) {
+        if (dashboardConfig.isVisible(ApexDashboardSectionId.RECENT_FILES) && browseSnapshot.recentFiles.isNotEmpty()) {
             item(key = "section_recent_files") {
                 Row(
                     modifier = Modifier
@@ -418,26 +545,33 @@ fun HomeDashboardScreen(
             }
         }
 
-        // 5. Storage Devices Section Header (Google Files bottom section: Device, Connected USB, Cloud/Other)
-        item(key = "section_storage") {
-            SectionHeader(
-                title = "STORAGE DEVICES",
-                trailing = internalStorage?.androidVersionLabel ?: storageAccess.tier.label
-            )
+        // 5. Storage Devices Section Header
+        if (dashboardConfig.isVisible(ApexDashboardSectionId.STORAGE_OVERVIEW) ||
+            dashboardConfig.isVisible(ApexDashboardSectionId.EXTERNAL_AND_USB)
+        ) {
+            item(key = "section_storage") {
+                SectionHeader(
+                    title = "STORAGE DEVICES",
+                    trailing = internalStorage?.androidVersionLabel ?: storageAccess.tier.label
+                )
+            }
         }
 
         // 6. Internal Storage Card (Main Device)
-        item(key = "internal_storage_card") {
-            InternalStorageCard(
-                summary = internalStorage,
-                savedLocalCount = savedLocalRoots.size,
-                onClick = onOpenInternalStorage,
-                onRequestAccess = onOpenStorageAccessHelper
-            )
+        if (dashboardConfig.isVisible(ApexDashboardSectionId.STORAGE_OVERVIEW)) {
+            item(key = "internal_storage_card") {
+                InternalStorageCard(
+                    summary = internalStorage,
+                    savedLocalCount = savedLocalRoots.size,
+                    onClick = onOpenInternalStorage,
+                    onRequestAccess = onOpenStorageAccessHelper
+                )
+            }
         }
 
         // 7. Connected & USB OTG Storage Card(s)
-        item(key = "external_storage_card") {
+        if (dashboardConfig.isVisible(ApexDashboardSectionId.EXTERNAL_AND_USB)) {
+            item(key = "external_storage_card") {
             val modeCaps = AppModeCapabilities.forMode(appMode)
             ExternalStorageSectionCard(
                 externalVolumes = externalVolumes,
@@ -455,6 +589,7 @@ fun HomeDashboardScreen(
                 onMountExternalSaf = onMountExternalSaf,
                 onOpenOtgHealthCheck = onOpenOtgHealthCheck
             )
+            }
         }
 
         // 8. Other & Cloud Storage Card (Advanced Mode only)
@@ -552,7 +687,7 @@ fun HomeDashboardScreen(
         }
 
         // 10. Favorites / Bookmarks Section
-        if (favorites.isNotEmpty()) {
+        if (dashboardConfig.isVisible(ApexDashboardSectionId.RECENT_FILES) && favorites.isNotEmpty()) {
             item(key = "section_favorites") {
                 SectionHeader(
                     title = "FAVORITES & BOOKMARKS",

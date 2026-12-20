@@ -9,7 +9,7 @@ Checks:
   3. Zero raw Uri.parse( calls in app/src/main Kotlin code (must use androidx.core.net.toUri())
   4. Zero app-authored NDK/C/C++/CMake files under app/src/main
   5. Zero active material-icons-extended dependency in Gradle files
-  6. Locked applicationId ("com.aistudio.otgmaster.fxibsh") and namespace ("com.example")
+  6. Locked applicationId ("com.matrixbladerunner.apex.supersoftware") and namespace ("com.matrixbladerunner.apex")
 """
 
 import json
@@ -24,8 +24,8 @@ MAIN_SRC_DIR = ROOT / "app" / "src" / "main"
 APP_GRADLE = ROOT / "app" / "build.gradle.kts"
 LIBS_TOML = ROOT / "gradle" / "libs.versions.toml"
 
-EXPECTED_APP_ID = "com.aistudio.otgmaster.fxibsh"
-EXPECTED_NAMESPACE = "com.example"
+EXPECTED_APP_ID = "com.matrixbladerunner.apex.supersoftware"
+EXPECTED_NAMESPACE = "com.matrixbladerunner.apex"
 
 NDK_EXTENSIONS = {".c", ".cc", ".cpp", ".cxx", ".h", ".hpp"}
 NDK_FILENAMES = {"CMakeLists.txt", "Android.mk", "Application.mk"}
@@ -206,7 +206,7 @@ def main() -> int:
     passed = len(all_violations) == 0
 
     report = {
-        "project": "BladeRunner OTG",
+        "project": "Matrix BladeRunner Apex File Manager OTG Super Software",
         "applicationId": EXPECTED_APP_ID,
         "kotlinMainFilesScanned": kt_count,
         "passed": passed,
@@ -215,7 +215,7 @@ def main() -> int:
         "violations": all_violations,
     }
 
-    print("=== BladeRunner OTG Invariant Verification ===")
+    print("=== Matrix BladeRunner Apex Invariant Verification ===")
     for name, ok in checks.items():
         status = "PASS" if ok else "FAIL"
         print(f"  [{status}] {name}")

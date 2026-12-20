@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simplified geometric silhouette for Android 13+ themed/monochrome icons -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,27h8v10h-8zM47,36h14v11l-3,4v8h-8v-8l-3,-4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,47h12l-5,6h-7v11l20,11 20,-11v-11h-6l-4,-6h10l6,6v14l-26,15 -26,-15v-18z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,61l19,-18 4,4 -19,18z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,41l12,-2 -2,12 -3,-4 -7,-3z" />
+</vector>

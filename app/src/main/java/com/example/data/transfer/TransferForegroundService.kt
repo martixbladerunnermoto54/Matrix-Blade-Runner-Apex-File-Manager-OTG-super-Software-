@@ -17,7 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
-import com.example.R
+import com.matrixbladerunner.apex.R
 import com.example.data.FileFormatting
 import com.example.data.TransferMode
 import com.example.data.TransferProgressState

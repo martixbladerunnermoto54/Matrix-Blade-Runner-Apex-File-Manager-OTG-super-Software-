@@ -243,6 +243,7 @@ private fun BladeRunnerOtgApp(
     var showAppearanceSettingsSheet by rememberSaveable { mutableStateOf(false) }
     var showSecurityLabDialog by rememberSaveable { mutableStateOf(false) }
     var showMediaToolkitDialog by rememberSaveable { mutableStateOf(false) }
+    var showApexWelcomeOverlay by rememberSaveable { mutableStateOf(false) }
     var showSavedMountsSheet by rememberSaveable { mutableStateOf(false) }
     var showRecentLocationsSheet by rememberSaveable { mutableStateOf(false) }
     var showTransferQueueSheet by rememberSaveable { mutableStateOf(false) }
@@ -940,6 +941,13 @@ private fun BladeRunnerOtgApp(
                             onSafelyEjectUsb = viewModel::safelyEjectUsbDevice,
                             onToggleVirtualSandbox = viewModel::toggleVirtualOtgSandbox,
                             onOpenSavedRoot = viewModel::jumpToSavedRoot,
+                            dashboardConfig = remember(preferences.hiddenDashboardSectionsRaw) {
+                                com.matrixbladerunner.apex.data.preferences.ApexPreferencesCodec
+                                    .decodeConfig(preferences.hiddenDashboardSectionsRaw)
+                            },
+                            onToggleDashboardSection = viewModel::toggleApexDashboardSection,
+                            onResetDashboardSections = viewModel::resetApexDashboardSections,
+                            onOpenStudioHub = viewModel::navigateToStudioHub,
                             onMountExternalSaf = {
                                 viewModel.selectTab(WorkspaceTab.OTG_DRIVE)
                                 launchSafPickerForVolume(null)
@@ -1260,7 +1268,8 @@ private fun BladeRunnerOtgApp(
                                     onSetCustomBottomTabs = viewModel::setCustomBottomNavModules,
                                     onToggleShowNavLabels = viewModel::setShowNavLabels,
                                     onToggleAmoledPureBlack = viewModel::setAmoledPureBlack,
-                                    onResetNavigation = viewModel::resetNavigationToDefault
+                                    onResetNavigation = viewModel::resetNavigationToDefault,
+                                    onReplayApexWelcome = { showApexWelcomeOverlay = true }
                                 )
                             },
                             modifier = Modifier
@@ -1904,6 +1913,17 @@ private fun BladeRunnerOtgApp(
                     TextButton(onClick = { pendingXapkPromptItem = null }) {
                         Text("Cancel")
                     }
+                }
+            }
+        )
+    }
+
+    if (!preferences.hasSeenApexWelcome || showApexWelcomeOverlay) {
+        com.matrixbladerunner.apex.feature.welcome.ApexWelcomeScreen(
+            onEnterWorkspace = {
+                showApexWelcomeOverlay = false
+                if (!preferences.hasSeenApexWelcome) {
+                    viewModel.setHasSeenApexWelcome(true)
                 }
             }
         )

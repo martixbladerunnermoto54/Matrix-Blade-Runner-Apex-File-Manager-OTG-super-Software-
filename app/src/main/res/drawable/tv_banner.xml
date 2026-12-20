@@ -6,25 +6,47 @@
     android:viewportWidth="320"
     android:viewportHeight="180"
     tools:ignore="VectorRaster">
+    <!-- Deep obsidian cyber-noir background -->
     <path
-        android:fillColor="#0B1220"
+        android:fillColor="#080E1A"
         android:pathData="M0,0h320v180h-320z" />
+    <!-- Diagonal angular steel layer -->
     <path
-        android:fillColor="#132238"
-        android:pathData="M0,120L320,76L320,180L0,180Z" />
+        android:fillColor="#0F1C2E"
+        android:pathData="M0,130L320,68L320,180L0,180Z" />
+    <!-- Subtle horizon accent line -->
     <path
         android:fillColor="#00E5FF"
-        android:pathData="M28,54h54c6.6,0 12,5.4 12,12v48c0,6.6 -5.4,12 -12,12h-54c-6.6,0 -12,-5.4 -12,-12v-48c0,-6.6 5.4,-12 12,-12z" />
+        android:fillAlpha="0.35"
+        android:pathData="M0,129L320,67L320,69L0,131Z" />
+    <!-- Apex emblem badge container -->
     <path
-        android:fillColor="#0B1220"
-        android:pathData="M43,72h24v16h-24zM49,88h12v22h-12z" />
+        android:fillColor="#112238"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2"
+        android:pathData="M34,46h68c8,0 14,6 14,14v60c0,8 -6,14 -14,14h-68c-8,0 -14,-6 -14,-14v-60c0,-8 6,-14 14,-14z" />
+    <!-- Isometric prism folder silhouette -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M42,88l26,-12 26,12 -26,13z" />
+    <path
+        android:fillColor="#10F2A2"
+        android:pathData="M42,98l26,13 26,-13 0,6 -26,13 -26,-13z" />
+    <!-- Titanium gold apex chevron -->
+    <path
+        android:fillColor="#F5C451"
+        android:pathData="M62,74l6,6 12,-14 -4,-3 -8,10 -3,-3z" />
+    <!-- Clean geometric wordmark bars representing Matrix BladeRunner Apex -->
     <path
         android:fillColor="#E2F1FF"
-        android:pathData="M112,72h168v10h-168z" />
+        android:pathData="M138,62h154v11h-154z" />
     <path
         android:fillColor="#00E5FF"
-        android:pathData="M112,96h124v8h-124z" />
+        android:pathData="M138,84h118v9h-118z" />
     <path
-        android:fillColor="#64748B"
-        android:pathData="M112,116h92v6h-92z" />
+        android:fillColor="#10F2A2"
+        android:pathData="M138,104h86v6h-86z" />
+    <path
+        android:fillColor="#F5C451"
+        android:pathData="M138,120h52v4h-52z" />
 </vector>
